@@ -1,0 +1,78 @@
+# ============================================================================
+# ARGON QUANT V5 — TURBO HFT PARALLEL CONFIGURATION ($50 SHIELD | 12 MARKETS)
+# ============================================================================
+bot:
+  name: "Argon-Quant-V5-Real-MultiVenue"
+  mode: "paper_live"
+  speed_mode: "REAL_QUANT_HFT"     # "REAL_QUANT_HFT" (10x crypto / 4x US stocks), "AGGRESSIVE_SCALP" (15x), "CONSERVATIVE_SHIELD" (3x)
+  exchange_id: "bybit"
+  market_type: "linear"
+  sandbox_mode: true
+  demo_trading: true
+  loop_interval_sec: 0.05     # 50ms (20 Hz) real-data sub-human evaluation loop
+  web_port: 23847              # Mission Control Web UI port (never 8080; also mirrors on 23847)
+  web_host: "0.0.0.0"
+
+markets:
+  whitelist:
+    - "SOL/USDT"
+    - "BTC/USDT"
+    - "ETH/USDT"
+    - "XRP/USDT"
+    - "DOGE/USDT"
+    - "SUI/USDT"
+    - "AVAX/USDT"
+    - "LINK/USDT"
+    - "ADA/USDT"
+    - "NEAR/USDT"
+    - "LTC/USDT"
+    - "APT/USDT"
+  primary_timeframe: "1m"
+  trend_timeframe: "5m"
+  history_bars: 120
+  orderbook_depth: 25
+
+# ============================================================================
+# REAL MULTI-VENUE RISK & POSITION SIZING (5 ISOLATED $50 STRATEGY WALLETS)
+# ============================================================================
+risk:
+  initial_capital_usd: 50.00          # $50.00 starting capital per isolated strategy sleeve ($250 total)
+  max_capital_per_trade_pct: 0.09     # ~$4.50 margin per trade out of each isolated $50 wallet
+  max_leverage: 10.0                  # 10x crypto perps (4x intraday Reg-T enforced for US equities)
+  max_risk_per_trade_pct: 0.025       # 2.5% risk cap per position
+  min_stop_loss_pct: 0.0015           # 0.15% minimum SL distance
+  max_stop_loss_pct: 0.0150           # 1.50% hard SL ceiling
+  default_stop_loss_pct: 0.0030       # 0.30% default SL
+  min_reward_risk_ratio: 1.6          # Minimum 1.6:1 R:R so winners clear fees + spread
+  atr_sl_multiplier: 1.1              # ATR stop multiplier
+  atr_tp_multiplier: 2.2              # ATR target multiplier
+  trailing_stop_activation_r: 0.85    # Activate trailing stop at +0.85R
+  trailing_stop_atr_mult: 0.5         # Trailing step
+  max_hold_seconds: 300               # Only rotate truly stagnant (<+0.20R) positions after 300s
+  daily_circuit_breaker_usd: 20.00    # -60% per-wallet floor ($20/$50) so losing sleeves never stop winners
+  daily_max_drawdown_pct: 0.60        # 60% max drawdown per isolated wallet sleeve
+  max_concurrent_positions: 30        # Up to 30 total across 5 isolated $50 wallets (8 max per wallet)
+  max_positions_per_wallet: 8         # Maximum simultaneous open positions per strategy wallet sleeve
+  cooldown_seconds_per_symbol: 45     # 45s Path A anti-churn cooldown (Path B copy-trades bypass to 5s)
+
+# ============================================================================
+# FEE & EXECUTION MODEL (100% REAL EXCHANGE & REGULATORY FEE SCHEDULE)
+# ============================================================================
+fees:
+  maker_fee_rate: 0.00020             # 0.020% real Bybit/Binance VIP-0 Maker fee
+  taker_fee_rate: 0.00055             # 0.055% real Bybit VIP-0 Taker fee (0.050% Binance; SEC/FINRA TAF on Stocks)
+  round_trip_taker_hurdle: 0.00110    # 0.110% full round-trip taker cost
+  fee_filter_multiplier: 1.8          # Reject setups whose expected target <= 1.8x round-trip fee+spread hurdle
+  estimated_slippage_bps: 1.5         # Conservative 1.5 bps fallback slippage (overridden by live L2 book walk)
+  prefer_limit_maker: true
+
+strategy:
+  ema_ribbon_periods: [9, 12, 15, 18, 21, 55]
+  atr_period: 14
+  rsi_period: 14
+  volume_sma_period: 10
+  min_relative_volume: 0.80
+  ofi_window_ticks: 20
+  ofi_zscore_threshold: 0.35
+  vwap_reversion_sigma: 1.10
+  min_signal_confidence: 0.65

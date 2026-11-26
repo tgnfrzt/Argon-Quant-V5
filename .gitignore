@@ -1,0 +1,14 @@
+.env
+config/keys.env
+logs/
+*.jsonl
+*.db
+*.sqlite
+*.sqlite3
+__pycache__/
+*.pyc
+.venv/
+venv/
+GEMINI.md
+RESEARCH_INBOX.md
+*.log
